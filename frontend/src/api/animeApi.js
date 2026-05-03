@@ -1,21 +1,44 @@
-import axios from "axios"
+import axios from "axios";
 
-const API_BASE_URL = "http://127.0.0.1:8000/api"
+const API_BASE_URL =
+  import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:8000/api";
 
-export async function searchAnime(query, page) { // fsadfsfads/anime/search/?q=dsafaDSFADS&P=2
-    const response = await axios.get(`${API_BASE_URL}/anime/search`, {
-        params: {
-            q: query,
-            page: page,
-        },
-    });
-    
-    return response.data
+const api = axios.create({
+  baseURL: API_BASE_URL,
+  timeout: 15000,
+});
+
+export async function searchAnime(query, page = 1, filters = {}) {
+  const response = await api.get("/anime/search/", {
+    params: {
+      q: query,
+      page,
+      ...filters,
+    },
+  });
+
+  return response.data;
+}
+
+export async function getTopAnime(page = 1, filters = {}) {
+  const response = await api.get("/anime/top/", {
+    params: {
+      page,
+      ...filters,
+    },
+  });
+
+  return response.data;
 }
 
 export async function getAnimeDetail(animeId) {
-    const response = await axios.get(`${API_BASE_URL}/anime/${animeId}/`);
+  const response = await api.get(`/anime/${animeId}/`);
 
-    return response.data
-    
+  return response.data;
+}
+
+export async function getRandomAnime() {
+  const response = await api.get("/anime/random/");
+
+  return response.data;
 }
